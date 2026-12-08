@@ -19,6 +19,7 @@ pocket-shop-tests/
 │   └── regression/            # Deterministic active-bug reproductions annotated with test.fail()
 │       ├── bug-01-duplicate-checkout-idempotency.spec.ts
 │       ├── bug-02-cross-session-order-idor.spec.ts
+│       ├── bug-03-cart-public-cache-control.spec.ts
 │       ├── bug-04-confirmation-final-total.spec.ts
 │       └── bug-05-variant-merge-corruption.spec.ts
 ├── bug-reports/               # Reusable template + 6 live-verified Critical/High bug reports
@@ -75,7 +76,7 @@ $env:BASE_URL="http://localhost:5173/"; npm.cmd test
 
 ## Expected-Failure (`test.fail()`) Convention
 
-- Active-bug regression specs (`BUG-01`, `BUG-02`, `BUG-04`, `BUG-05`) and the `BUG-06` cart line #1 tripwire in `tests/happy-path/cart-and-coupon.spec.ts` are annotated with Playwright's `test.fail(true, 'BUG-0X: ...')`.
+- Active-bug regression specs (`BUG-01`, `BUG-02`, `BUG-03`, `BUG-04`, `BUG-05`) and the `BUG-06` cart line #1 tripwire in `tests/happy-path/cart-and-coupon.spec.ts` are annotated with Playwright's `test.fail(true, 'BUG-0X: ...')`.
 - While each defect remains open in production, these tests fail on their exact intended assertion and Playwright reports the run as passing (exit code `0`). The moment a fix lands in the application, the corresponding test passes unexpectedly and Playwright fails red—prompting removal of `test.fail()` so the test becomes a permanent green regression guard.
 - In `tests/happy-path/cart-and-coupon.spec.ts`, shipping-threshold (`$4.99` vs. `Free`) and `SAVE10` coupon calculations are exercised on **cart line #2** so pricing coverage stays unblocked without `{ force: true }` hacks, while a separate tightly scoped `test.fail()` tripwire guards **cart line #1** against `BUG-06`.
 
@@ -85,7 +86,7 @@ $env:BASE_URL="http://localhost:5173/"; npm.cmd test
 | --- | --- | --- | --- |
 | [BUG-01](bug-reports/BUG-01-duplicate-checkout-idempotency.md) | Duplicate Orders Created on Concurrent Checkout Requests with Same Idempotency Key | Critical | `tests/regression/bug-01-duplicate-checkout-idempotency.spec.ts` |
 | [BUG-02](bug-reports/BUG-02-cross-session-order-idor.md) | Cross-Session Order PII Leak via Missing Ownership Check (IDOR) | Critical | `tests/regression/bug-02-cross-session-order-idor.spec.ts` |
-| [BUG-03](bug-reports/BUG-03-cart-public-cache-control.md) | Session-Scoped Cart Endpoint Returns Public Cache-Control Header | Critical | N/A (live-verified API response header) |
+| [BUG-03](bug-reports/BUG-03-cart-public-cache-control.md) | Session-Scoped Cart Endpoint Returns Public Cache-Control Header | Critical | `tests/regression/bug-03-cart-public-cache-control.spec.ts` |
 | [BUG-04](bug-reports/BUG-04-confirmation-final-total-mismatch.md) | Order Confirmation Final Total Displays Subtotal Instead of Order Total | High | `tests/regression/bug-04-confirmation-final-total.spec.ts` |
 | [BUG-05](bug-reports/BUG-05-variant-merge-corruption.md) | Adding a Second Variant of the Same Product Silently Merges into First Variant's Cart Line | High | `tests/regression/bug-05-variant-merge-corruption.spec.ts` |
 | [BUG-06](bug-reports/BUG-06-prod-cart-backdrop-overlay.md) | Production `.cart-backdrop` Overlay Blocks Top Cart Drawer Controls | High | `tests/happy-path/cart-and-coupon.spec.ts` (line #1 tripwire) |
