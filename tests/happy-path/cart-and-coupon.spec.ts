@@ -55,7 +55,7 @@ test.describe('Happy path: cart and coupon calculations', () => {
     await expect(cartDialog).toContainText(`Estimated total${formatCents(initialTotalCents)}`);
 
     // 3. Increase second item's quantity to exceed $50 -> shipping drops to Free
-    // WORKAROUND (BUG-XX): Mutating the 2nd cart line keeps shipping/coupon coverage unblocked
+    // WORKAROUND (BUG-06): Mutating the 2nd cart line keeps shipping/coupon coverage unblocked
     // while the production .cart-backdrop overlay (y: 0-180px) obstructs line #1.
     // The overlay defect itself is tracked in bug-reports/ and tests/regression/.
     const secondQtyInput = cartDialog.getByRole('spinbutton', {
@@ -104,7 +104,7 @@ test.describe('Happy path: cart and coupon calculations', () => {
     );
 
     // 6. Remove second item and verify subtotal, $4.99 shipping, and cart badge recalculate
-    // WORKAROUND (BUG-XX): Removing the 2nd cart line avoids the production .cart-backdrop
+    // WORKAROUND (BUG-06): Removing the 2nd cart line avoids the production .cart-backdrop
     // overlay (y: 0-180px) obstructing line #1's Remove button (covered in the test below).
     await cartDialog
       .getByRole('button', { name: `Remove ${targetSecond.name}, ${secondVariant}` })
@@ -125,7 +125,7 @@ test.describe('Happy path: cart and coupon calculations', () => {
   }) => {
     test.fail(
       true,
-      'BUG-XX: Production .cart-backdrop overlay (y: 0-180px) blocks pointer events on cart line #1',
+      'BUG-06: Production .cart-backdrop overlay (y: 0-180px) blocks pointer events on cart line #1',
     );
     const catalog = await fetchCatalog(request);
     const product = catalog[0];
