@@ -28,6 +28,10 @@ export async function fetchCatalog(request: APIRequestContext): Promise<Product[
   return products;
 }
 
+export function formatCents(cents: number): string {
+  return `$${(cents / 100).toFixed(2)}`;
+}
+
 export function createShippingAddress(
   overrides: Partial<ShippingAddress> = {},
 ): ShippingAddress {
