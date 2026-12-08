@@ -40,6 +40,7 @@ test.describe('Happy path: catalog discovery', () => {
     await expect(productCards).toHaveCount(catalog.length);
 
     // 3. Sort by Price: High to Low and verify descending numeric price order
+    // Price: Low to High is excluded due to a known lexicographical sort bug
     await page.getByLabel('Sort by').selectOption({ label: 'Price: High to Low' });
 
     const expectedPricesDesc = [...catalog]
