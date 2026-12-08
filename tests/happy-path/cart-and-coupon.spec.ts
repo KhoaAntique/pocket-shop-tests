@@ -54,7 +54,10 @@ test.describe('Happy path: cart and coupon calculations', () => {
     await expect(cartDialog).toContainText(`Estimated shipping${formatCents(SHIPPING_FEE_CENTS)}`);
     await expect(cartDialog).toContainText(`Estimated total${formatCents(initialTotalCents)}`);
 
-    // 3. Increase second item's quantity to exceed $50 -> shipping drops to $0.00
+    // 3. Increase second item's quantity to exceed $50 -> shipping drops to Free
+    // WORKAROUND (BUG-XX): Mutating the 2nd cart line keeps shipping/coupon coverage unblocked
+    // while the production .cart-backdrop overlay (y: 0-180px) obstructs line #1.
+    // The overlay defect itself is tracked in bug-reports/ and tests/regression/.
     const secondQtyInput = cartDialog.getByRole('spinbutton', {
       name: `Quantity for ${targetSecond.name}, ${secondVariant}`,
     });
@@ -101,6 +104,8 @@ test.describe('Happy path: cart and coupon calculations', () => {
     );
 
     // 6. Remove second item and verify subtotal, $4.99 shipping, and cart badge recalculate
+    // WORKAROUND (BUG-XX): Removing the 2nd cart line avoids the production .cart-backdrop
+    // overlay (y: 0-180px) obstructing line #1's Remove button (covered in the test below).
     await cartDialog
       .getByRole('button', { name: `Remove ${targetSecond.name}, ${secondVariant}` })
       .click();
@@ -112,5 +117,34 @@ test.describe('Happy path: cart and coupon calculations', () => {
     await expect(cartDialog).toContainText(
       `Estimated total${formatCents(firstItem.priceCents + SHIPPING_FEE_CENTS)}`,
     );
+  });
+
+  test('allows removing cart line #1 normally inside the cart drawer', async ({
+    page,
+    request,
+  }) => {
+    test.fail(
+      true,
+      'BUG-XX: Production .cart-backdrop overlay (y: 0-180px) blocks pointer events on cart line #1',
+    );
+    const catalog = await fetchCatalog(request);
+    const product = catalog[0];
+    const variant = product.variants[0];
+
+    await page.goto(`products/${product.slug}`);
+    await page.getByRole('button', { name: 'Add to cart' }).click();
+    const openCartButton = page.getByRole('button', { name: 'Open cart, 1 items' });
+    await expect(openCartButton).toBeVisible();
+
+    await openCartButton.click();
+    const cartDialog = page.getByRole('dialog', { name: 'Your cart' });
+    await expect(cartDialog).toBeVisible();
+
+    await cartDialog
+      .getByRole('button', { name: `Remove ${product.name}, ${variant}` })
+      .click({ timeout: 3000 });
+
+    await expect(cartDialog).not.toContainText(product.name);
+    await expect(page.getByRole('button', { name: 'Open cart, 0 items' })).toBeVisible();
   });
 });
